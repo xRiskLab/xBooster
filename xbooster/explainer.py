@@ -183,7 +183,7 @@ def split_and_count(  # pylint: disable=R0914
     # Original data with same leaf nodes across features
     xgb_scorecard_with_splits = build_interactions_splits(scorecard_constructor)
 
-    for _, row in xgb_scorecard_with_splits.iterrows():
+    for row in xgb_scorecard_with_splits.to_dict("records"):
         tree = row["Tree"]
         node = row["Node"]
         feature = row["Feature"]
@@ -413,12 +413,11 @@ def plot_score_distribution(
 
     score_min = scores_with_labels.iloc[:, -1].min().min()
     score_max = scores_with_labels.iloc[:, -1].max().max()
-    bin_width = (score_max - score_min) / n_bins
 
     plotting_params = {
         "histtype": "bar",
         "alpha": 0.5,
-        "bins": np.arange(score_min, score_max + bin_width, bin_width),
+        "bins": np.linspace(score_min, score_max, n_bins + 1),
         "edgecolor": "black",
         "linewidth": 0.5,
     }

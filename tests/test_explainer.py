@@ -152,6 +152,18 @@ class TestExplainer(unittest.TestCase):
         )
         assert plotted == len(self.y_true)
 
+    def test_plot_score_distribution_keeps_highest_score(self):
+        """The last bin edge is the highest score, so no observation is left out."""
+        for seed in range(50):
+            rng = np.random.default_rng(seed)
+            y_true = pd.Series(rng.integers(0, 2, 500), name="label")
+            plot_score_distribution(y_true=y_true, y_pred=pd.Series(rng.random(500)))
+            plotted = sum(
+                patch.get_height() for patch in plt.gca().patches if isinstance(patch, Rectangle)
+            )
+            plt.close("all")
+            assert plotted == len(y_true)
+
     @pytest.mark.filterwarnings("ignore::UserWarning")
     def test_plot_local_importance(self):
         """

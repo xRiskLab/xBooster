@@ -27,6 +27,7 @@ Test cases:
 
 """
 
+import numpy as np
 import pandas as pd
 import pytest
 import xgboost as xgb
@@ -234,6 +235,36 @@ def test_add_detailed_split(scorecard_constructor):  # pylint: disable=W0621
     )
     # Assert that the result is a DataFrame
     assert result_dataframe_none is not None
+
+
+@pytest.mark.parametrize("repeated_leaf_values", [False, True])
+def test_detailed_split_selects_the_rows_of_each_leaf(repeated_leaf_values):
+    """Every rule must pick exactly the rows that XGBoost sends to that leaf."""
+    rng = np.random.default_rng(0)
+    if repeated_leaf_values:
+        # Two leaves per class, each pair with the same leaf value
+        X = pd.DataFrame({"a": [0.0, 0.0, 1.0, 1.0] * 50, "b": [0.0, 1.0, 0.0, 1.0] * 50})
+        y = pd.Series((X["a"] != X["b"]).astype(int))
+        # Slight imbalance so that the first split has a gain
+        X, y = X.iloc[:-1], y.iloc[:-1]
+    else:
+        X = pd.DataFrame({"a": rng.random(400), "b": rng.random(400)})
+        y = pd.Series((X["a"] + rng.normal(0, 0.3, 400) > 0.5).astype(int))
+        X.loc[::10, "b"] = np.nan
+    model = xgb.XGBClassifier(n_estimators=5, max_depth=2, min_child_weight=0, gamma=0)
+    model.fit(X, y)
+    scorecard = XGBScorecardConstructor(model, X, y).construct_scorecard()
+    leaves = model.get_booster().predict(xgb.DMatrix(X), pred_leaf=True)
+
+    for row in scorecard.to_dict("records"):
+        selected = pd.Series(True, index=X.index)
+        for condition in row["DetailedSplit"].split(", "):
+            feature, sign, threshold = condition.split()[:3]
+            values = X[feature].astype("float32")
+            threshold = np.float32(threshold)
+            met = values < threshold if sign == "<" else values >= threshold
+            selected &= met | (values.isna() & condition.endswith("or missing"))
+        np.testing.assert_array_equal(selected, leaves[:, int(row["Tree"])] == row["Node"])
 
 
 def test_extract_leaf_weights(scorecard_constructor):  # pylint: disable=W0621

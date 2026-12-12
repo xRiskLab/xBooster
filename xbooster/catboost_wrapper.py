@@ -94,7 +94,7 @@ class CatBoostWOEMapper:
 
     def _build_condition_cache(self) -> None:
         """Build a cache of conditions for each feature for faster lookup."""
-        for _, row in self.scorecard.iterrows():
+        for row in self.scorecard.to_dict("records"):
             conditions = row["DetailedSplit"]
             if not isinstance(conditions, str):
                 continue
@@ -120,7 +120,7 @@ class CatBoostWOEMapper:
 
         value_col = self.get_value_column()
 
-        for _, row in self.scorecard.iterrows():
+        for row in self.scorecard.to_dict("records"):
             tree_idx = row["Tree"]
             conditions = row["DetailedSplit"]
             if not isinstance(conditions, str):

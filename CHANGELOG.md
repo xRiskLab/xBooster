@@ -21,6 +21,11 @@
 - `explainer.plot_score_distribution()` paired labels and scores by index after resetting only the
   labels' index, so with a non-default index (e.g. a `train_test_split` test set) no observation got
   both a label and a score and the histograms were empty. Labels and scores are now paired by position
+- `explainer.plot_score_distribution()` could leave the highest score out of the histogram when
+  rounding put the last bin edge just below it
+- Rules in `DetailedSplit` are matched to leaves by tree and node instead of by leaf value. With
+  XGBoost 3.4 no rule matched, so `generate_sql_query()` raised an error and the interval scorecard
+  got extra rows; on any version, leaves with equal values could get each other's rule
 - Removed a no-op categorical split cleanup in `extract_leaf_weights()` and unreachable branches
   in `create_points()`
 - `make typecheck` / `make ci-check` now run mypy and ty (previously called `ty` without it installed)

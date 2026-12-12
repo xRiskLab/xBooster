@@ -30,6 +30,9 @@ jobs:
           - python-version: '3.14'
             xgboost-version: '3.0.5'
             test-name: 'py314-xgb-3.x'
+          - python-version: '3.13'
+            xgboost-version: '3.4.1'
+            test-name: 'py313-xgb-3.4'
 
     steps:
     - uses: actions/checkout@v4
@@ -56,13 +59,14 @@ jobs:
     - name: Install dependencies
       run: |
         uv sync --dev
-        uv add "xgboost==${{ matrix.xgboost-version }}"
+        # `uv add` would have to resolve for every Python version the project supports
+        uv pip install "xgboost==${{ matrix.xgboost-version }}"
 
     - name: Run tests
       run: |
         echo "Testing with XGBoost ${{ matrix.xgboost-version }}"
-        uv run python -c "import xgboost as xgb; print(f'XGBoost version: {xgb.__version__}')"
-        uv run python -m pytest tests/ -v --tb=short
+        uv run --no-sync python -c "import xgboost as xgb; print(f'XGBoost version: {xgb.__version__}')"
+        uv run --no-sync python -m pytest tests/ -v --tb=short
 
     # Coverage reporting disabled until pytest-cov is added to dependencies
     # - name: Upload coverage to Codecov
