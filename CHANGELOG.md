@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.3.0] - 2026-12-12
 
 ### Added
 - **Python 3.11–3.14 support**: `requires-python` is now `>=3.10` (previously capped at `<3.11`)
