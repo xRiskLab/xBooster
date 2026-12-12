@@ -151,26 +151,16 @@ class XGBScorecardConstructor:
         Returns:
             pd.DataFrame: The updated XGBoost scorecard DataFrame with DetailedSplit column.
         """
-        # Use TreeParser for JSON parsing and extracting conditions
-        tree_parser = TreeParser(self.model)
-        tree_parser.json_parse()
-        output_conditions = tree_parser.extract_relevant_conditions()
+        # Match rules to leaves by position in the model, not by leaf value
+        conditions = TreeParser(self.model).extract_conditions_by_node()
 
-        # Convert to DataFrame
-        output_conditions_df = pd.DataFrame.from_dict(
-            output_conditions, orient="index", columns=["DetailedSplit"]
-        ).reset_index()
-        output_conditions_df.columns = ["Key", "DetailedSplit"]
-
-        # pylint: disable=E1136
         if dataframe is not None:
-            dataframe = dataframe.merge(
-                output_conditions_df[["Key", "DetailedSplit"]],
-                left_on="XAddEvidence",
-                right_on="Key",
-                how="left",
-            )
-            dataframe.drop(columns=["Key"], inplace=True)
+            rules = [
+                conditions.get((int(tree), int(node)))
+                for tree, node in zip(dataframe["Tree"], dataframe["Node"])
+            ]
+            dataframe = dataframe.copy()
+            dataframe["DetailedSplit"] = pd.Series(rules, index=dataframe.index, dtype=object)
 
         return dataframe  # type: ignore
 

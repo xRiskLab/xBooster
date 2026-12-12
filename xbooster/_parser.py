@@ -197,3 +197,17 @@ class TreeParser:
                     output_conditions[leaf_value] = leaf_query
 
         return output_conditions
+
+    def extract_conditions_by_node(self) -> dict[tuple[int, int], str]:
+        """
+        Extracts the condition string of every leaf, keyed by (tree, node).
+
+        Leaf values are not a safe key: they can repeat across trees, and their
+        printed precision differs between XGBoost versions.
+        """
+        conditions = {}
+        for tree_id, tree in enumerate(self.json_parse()):
+            leaves, splits = self.extract_values(tree, "leaf")
+            for node_id in leaves:
+                conditions[(tree_id, node_id)] = self.recurse_backwards(node_id, splits)
+        return conditions

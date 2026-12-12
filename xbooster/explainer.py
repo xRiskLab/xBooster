@@ -183,7 +183,7 @@ def split_and_count(  # pylint: disable=R0914
     # Original data with same leaf nodes across features
     xgb_scorecard_with_splits = build_interactions_splits(scorecard_constructor)
 
-    for _, row in xgb_scorecard_with_splits.iterrows():
+    for row in xgb_scorecard_with_splits.to_dict("records"):
         tree = row["Tree"]
         node = row["Node"]
         feature = row["Feature"]
