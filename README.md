@@ -1,5 +1,3 @@
-# xbooster 🚀
-
 <div align="center">
   <img src="examples/ims/xbooster.png" alt="xbooster" width="600"/>
 </div>
